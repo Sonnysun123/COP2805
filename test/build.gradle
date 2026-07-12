@@ -1,0 +1,26 @@
+plugins {
+    id 'java'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+            exclude 'bin/**'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.mysql:mysql-connector-j:9.7.0'
+}
+
+// Custom run task that works on all Gradle versions
+task run(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    main = project.hasProperty('mainClass') ? project.getProperty('mainClass') : 'test'
+}

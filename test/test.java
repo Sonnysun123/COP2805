@@ -1,12 +1,11 @@
-package test;
-import java.util.Collection;
+import java.sql.*;
+
 public class test {
     public static void main(String[] args) {
-        Map<String, Integer> test = new HashMap<>();
-        test.put("a", 1);
-        Collection<Integer> values = test.values();
-        for (Integer obj : values) {
-            System.out.println(obj);
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            e.printStackTrace();
         }
     }
 }

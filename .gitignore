@@ -1,0 +1,12 @@
+# Ignore Gradle build outputs and caches
+.gradle/
+build/
+bin/
+
+# Ignore compiled Java class files (just in case they end up in the root)
+*.class
+
+# Ignore local Neovim/LSP temporary files
+.LSP_WORKSPACE/
+.nvim/
+*.swp
