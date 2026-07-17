@@ -2,11 +2,12 @@ plugins {
     id 'java'
 }
 
+
 sourceSets {
     main {
         java {
             srcDirs = ['.']
-            exclude 'bin/**'
+            exclude(['bin/**', 'build/**', '.gradle/**', '**/*.class'])
         }
     }
 }
@@ -16,11 +17,29 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.mysql:mysql-connector-j:9.7.0'
 }
 
-// Custom run task that works on all Gradle versions
+// Global compilation optimizations
+tasks.withType(JavaCompile) {
+    options.incremental = true
+    options.encoding = 'UTF-8'
+}
+
+// Configure the built-in clean task instead of overwriting it
+clean {
+    delete fileTree(dir: '.', include: '**/*.class')
+}
+
+// Custom interactive run task
 task run(type: JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
-    main = project.hasProperty('mainClass') ? project.getProperty('mainClass') : 'test'
+    standardInput = System.in
+
+    main = sourceSets.main.allJava.files.findResult { file ->
+        def text = file.text
+        if (text.contains('public static void main')) {
+            return file.name.replace('.java', '')
+        }
+        return null
+    } ?: 'Main'
 }

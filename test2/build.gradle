@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+}
+
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+            exclude(['bin/**', 'build/**', '.gradle/**', '**/*.class'])
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+}
+
+// Global compilation optimizations
+tasks.withType(JavaCompile) {
+    options.incremental = true
+    options.encoding = 'UTF-8'
+}
+
+// Configure the built-in clean task instead of overwriting it
+clean {
+    delete fileTree(dir: '.', include: '**/*.class')
+}
+
+// Custom interactive run task
+task run(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    standardInput = System.in
+
+    main = sourceSets.main.allJava.files.findResult { file ->
+        def text = file.text
+        if (text.contains('public static void main')) {
+            return file.name.replace('.java', '')
+        }
+        return null
+    } ?: 'Main'
+}
